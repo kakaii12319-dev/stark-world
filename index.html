@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071b2b"><title>STARK WORLD — Ilha Stark</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b2b;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:14px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#00132188,transparent 28%,transparent 70%,#00132155)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.brand{font-weight:900;letter-spacing:2px;font-size:17px;text-shadow:0 2px 8px #000}.sub{font-size:11px;color:#b9e8f3;letter-spacing:1px}.stats{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.pill{background:#061c2bd9;border:1px solid #69d8e766;border-radius:12px;padding:7px 10px;font-size:12px;box-shadow:0 4px 16px #0005}
+#mission{align-self:center;background:#062438d9;border:1px solid #65d9e788;border-radius:14px;padding:9px 14px;font-size:12px;text-align:center;max-width:90%;margin-top:12px}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end}.hint{font-size:11px;color:#d5f5fa;background:#061c2bbd;padding:8px 10px;border-radius:10px;max-width:48%}
+#stick{pointer-events:auto;width:118px;height:118px;border-radius:50%;border:2px solid #d6faff88;background:#092a3a88;position:relative;touch-action:none;box-shadow:0 4px 18px #0005}#knob{position:absolute;width:48px;height:48px;left:33px;top:33px;border-radius:50%;background:#74e6f0cc;border:2px solid #fff;box-shadow:0 2px 10px #0007}
+#action{pointer-events:auto;width:78px;height:78px;border-radius:50%;border:2px solid #fff;background:linear-gradient(145deg,#ffbf4b,#ef7737);color:#241307;font-weight:900;font-size:12px;box-shadow:0 5px 18px #0007;touch-action:manipulation}
+#toast{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);background:#061c2beF;border:1px solid #71e8ef;border-radius:14px;padding:12px 18px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#061b2bcc,#061b2bee);padding:24px;text-align:center;z-index:5}
+.panel{max-width:420px;background:#0b2b40;border:1px solid #66dce877;border-radius:22px;padding:25px;box-shadow:0 20px 70px #0009}.panel h1{font-size:30px;letter-spacing:3px;margin:0}.panel p{color:#c6e7ef;line-height:1.5;font-size:14px}.panel button{border:0;border-radius:13px;padding:14px 24px;background:linear-gradient(90deg,#69e4ec,#8dffc5);font-weight:900;font-size:15px;color:#06202b}
+@media(min-width:800px){#stick{width:130px;height:130px}#knob{left:39px;top:39px}#action{width:88px;height:88px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div><div class="top"><div><div class="brand">STARK WORLD</div><div class="sub">ILHA STARK • PROTÓTIPO 0.1</div></div><div class="stats"><div class="pill">💎 <span id="gems">0</span>/5</div><div class="pill">❤️ <span id="life">100</span></div><div class="pill">🪙 <span id="coins">0</span></div></div></div><div id="mission">MISSÃO: explore a ilha e encontre 5 cristais azuis</div></div>
+ <div class="bottom"><div><div id="stick"><div id="knob"></div></div><div class="hint">DESLIZE para andar</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:9px"><button id="action">AÇÃO</button><div class="hint">Aproxime-se de um cristal</div></div></div>
+</div>
+<div id="toast"></div>
+<div id="start"><div class="panel"><div style="font-size:42px">🏝️</div><h1>STARK WORLD</h1><div style="color:#78e9ee;font-size:11px;letter-spacing:3px;margin-top:5px">SUA AVENTURA COMEÇA AQUI</div><p>Explore a Ilha Stark, caminhe pela praia e pela floresta e colete os 5 cristais escondidos.</p><p><b>iPhone:</b> use o controle na tela.<br><b>Computador:</b> use WASD ou as setas. Aperte E ou AÇÃO para coletar.</p><button id="play">ENTRAR NA ILHA</button><div style="font-size:10px;color:#8db8c5;margin-top:15px">Protótipo gratuito • STARK GAMES</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const root=document.querySelector('#game'), scene=new THREE.Scene();scene.background=new THREE.Color(0x8bd8e8);scene.fog=new THREE.Fog(0x8bd8e8,32,85);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,150);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9f7ff,0x557044,2));const sun=new THREE.DirectionalLight(0xfff2d1,2.4);sun.position.set(-15,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const sand=mat(0xe9d39a),grass=mat(0x55a85c),deep=mat(0x168ba5),wood=mat(0x85512e),leaf=mat(0x26794b),leaf2=mat(0x3d9956),stone=mat(0x78868a),white=mat(0xf3f2df);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(180,180),new THREE.MeshStandardMaterial({color:0x168cae,roughness:.35,metalness:.08}));water.rotation.x=-Math.PI/2;water.position.y=-.55;scene.add(water);
+const island=new THREE.Mesh(new THREE.CylinderGeometry(19,22,2.3,64,1),grass);island.position.y=-.35;island.receiveShadow=true;island.castShadow=true;scene.add(island);
+const beach=new THREE.Mesh(new THREE.CylinderGeometry(20,22,0.5,64),sand);beach.position.y=.45;scene.add(beach);
+const field=new THREE.Mesh(new THREE.CylinderGeometry(17.7,18.5,.42,64),grass);field.position.y=.72;field.receiveShadow=true;scene.add(field);
+function box(w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function tree(x,z,s=1){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.27*s,1.6*s,7),wood);trunk.position.set(x,.85*s,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.05-i*.12)*s,1),i%2?leaf:leaf2);crown.position.set(x,(1.75+i*.48)*s,z);crown.castShadow=true;scene.add(crown)}}
+for(let i=0;i<34;i++){let a=i*2.399,r=10+(i%5)*1.15,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<16)tree(x,z,.75+(i%4)*.12)}
+// cabana
+box(3.4,2.2,2.8,wood,-5,1.8,-4);let roof=new THREE.Mesh(new THREE.ConeGeometry(2.65,1.6,4),mat(0x9c5837));roof.position.set(-5,3.5,-4);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);box(.8,1.35,.12,mat(0x3a241a),-5,1.15,-2.55);
+// rocks
+for(let i=0;i<12;i++){let a=i*2.2,r=8+(i%3)*2,x=Math.cos(a)*r,z=Math.sin(a)*r;let o=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+(i%3)*.18,0),stone);o.position.set(x,.95,z);o.scale.y=.7;o.castShadow=true;scene.add(o)}
+// player
+const player=new THREE.Group();scene.add(player);const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.72,4,8),mat(0x2477c8));body.position.y=1.05;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),mat(0xf1c69c));head.position.y=1.82;head.castShadow=true;player.add(head);const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.55,.25),mat(0xd87935));pack.position.set(0,1.12,.48);player.add(pack);player.position.set(0,0,5);
+const gems=[];for(let i=0;i<5;i++){let a=i*1.24+.5,r=7.5+(i%2)*4;let g=new THREE.Mesh(new THREE.OctahedronGeometry(.48),new THREE.MeshStandardMaterial({color:0x45efff,emissive:0x0799c8,emissiveIntensity:1.5,metalness:.35,roughness:.2}));g.position.set(Math.cos(a)*r,1.3,Math.sin(a)*r);g.userData.collected=false;g.castShadow=true;scene.add(g);gems.push(g);let glow=new THREE.PointLight(0x32dfff,1.2,4);glow.position.copy(g.position);scene.add(glow)}
+// distant decorative hills
+for(let i=0;i<7;i++){let h=new THREE.Mesh(new THREE.ConeGeometry(4+i%3,7+i%4,5),mat(0x579a78));h.position.set(-32+i*10,-1,-35-(i%2)*7);scene.add(h)}
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();if(e.key.toLowerCase()==='e')collect()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joy={x:0,y:0},drag=false;const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
+function joyMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=39;if(len>max){dx=dx/len*max;dy=dy/len*max}joy.x=dx/max;joy.y=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`}
+stick.addEventListener('pointerdown',e=>{drag=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(drag)joyMove(e)});function joyEnd(){drag=false;joy={x:0,y:0};knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
+let count=0,coins=0;function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,1700)}
+function collect(){let nearest=null,dist=3;for(const g of gems){let d=player.position.distanceTo(g.position);if(!g.userData.collected&&d<dist){nearest=g;dist=d}}if(nearest){nearest.userData.collected=true;scene.remove(nearest);count++;coins+=10;document.querySelector('#gems').textContent=count;document.querySelector('#coins').textContent=coins;toast(count===5?'🏆 MISSÃO CONCLUÍDA! +50 moedas':'💎 Cristal coletado! +10 moedas')}else toast('Chegue mais perto de um cristal!')}
+document.querySelector('#action').addEventListener('pointerdown',e=>{e.preventDefault();collect()});
+let started=false;document.querySelector('#play').onclick=()=>{started=true;document.querySelector('#start').style.display='none';toast('Bem-vindo à Ilha Stark!')};
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);for(const g of gems)if(!g.userData.collected){g.rotation.y+=dt*1.5;g.position.y=1.3+Math.sin(performance.now()*.002+g.position.x)*.16}
+if(started){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;let z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;let len=Math.hypot(x,z);if(len>.08){x/=Math.max(1,len);z/=Math.max(1,len);player.position.x+=x*5*dt;player.position.z+=z*5*dt;player.rotation.y=Math.atan2(x,z);body.position.y=1.05+Math.abs(Math.sin(performance.now()*.012))*.08}
+let radius=Math.hypot(player.position.x,player.position.z);if(radius>17.2){player.position.x*=17.2/radius;player.position.z*=17.2/radius}
+}
+const target=new THREE.Vector3(player.position.x,1,player.position.z);camera.position.lerp(new THREE.Vector3(player.position.x+9,10,player.position.z+12),.055);camera.lookAt(target);renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
