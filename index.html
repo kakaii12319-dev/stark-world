@@ -39,9 +39,10 @@
 <div id="start"><div class="panel"><div style="font-size:48px">🌴</div><div class="eyebrow">STARK GAMES ORIGINAL</div><h1>STARK WORLD</h1><div class="eyebrow">SOBREVIVA · EXPLORE · CONSTRUA</div><p>Uma ilha selvagem espera por você. Explore praias e florestas, reúna recursos, encontre cristais e sobreviva.</p><p>Entre na arena, sobreviva aos adversários, colete recursos e seja o último de pé. WASD/setas para mover, ATIRAR para combater e AÇÃO para coletar.</p><button class="primary" id="play">ENTRAR NO MUNDO</button><p style="font-size:10px;color:#83b6c3">BATTLE ISLAND · modo solo contra adversários controlados pelo jogo</p></div></div>
 <div id="inventory"><div class="panel"><div class="eyebrow">SEUS RECURSOS</div><h1 style="font-size:30px">MOCHILA</h1><div class="invgrid"><div class="slot"><b>🪵 <span id="woodN">0</span></b>Madeira</div><div class="slot"><b>🪨 <span id="stoneN">0</span></b>Pedra</div><div class="slot"><b>🍓 <span id="berryN">0</span></b>Frutas</div><div class="slot"><b>💎 <span id="gemN">0</span></b>Cristais</div><div class="slot"><b>🔫 <span id="ammoN">30</span></b>Munição</div><div class="slot"><b>🏕️</b>Abrigo</div></div><button class="primary" id="closeInv">VOLTAR AO JOGO</button></div></div>
 <div id="landscape"><div><div style="font-size:48px">📱↻</div><h2>Vire o celular</h2><p>STARK WORLD foi feito para jogar na horizontal.</p></div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module">
-import * as THREE from 'three';
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.160.0/build/three.min.js'"></script>
+<script>
+const THREE=window.THREE;
+if(!THREE){document.querySelector('#start .panel p').textContent='Não foi possível carregar o motor 3D. Verifique a conexão e recarregue a página.';document.querySelector('#play').disabled=true;document.querySelector('#play').textContent='MOTOR 3D INDISPONÍVEL';throw new Error('Three.js não carregou');}
 const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x83cbdc);scene.fog=new THREE.Fog(0x83cbdc,90,260);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,420);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
