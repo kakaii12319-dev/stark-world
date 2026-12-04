@@ -42,7 +42,7 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const root=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x83cbdc);scene.fog=new THREE.Fog(0x83cbdc,90,260);
-const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,420);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,420);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9f8ff,0x38583d,2.1));const sun=new THREE.DirectionalLight(0xffedc4,2.5);sun.position.set(-24,38,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 const mat=(c,r=.88)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
@@ -54,12 +54,21 @@ const meadow=new THREE.Mesh(new THREE.CylinderGeometry(31,34,.8,100),grass);mead
 function add(mesh,x,y,z){mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);return mesh}
 function box(w,h,d,m,x,y,z){return add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),x,y,z)}
 // tropical trees and palms
-function tree(x,z,s=1){const t=new THREE.Mesh(new THREE.CylinderGeometry(.2*s,.34*s,2.5*s,10),bark);add(t,x,1.8*s,z);for(let i=0;i<9;i++){let a=i*2.4,r=(i%3)*.25*s,c=new THREE.Mesh(new THREE.SphereGeometry((.72+(i%3)*.1)*s,12,10),i%2?leaf:leaf2);add(c,x+Math.cos(a)*r,2.75*s+(i%3)*.28*s,z+Math.sin(a)*r)}}
+function tree(x,z,s=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.28*s,2.8*s,9),bark);add(trunk,x,1.55*s,z);for(let tier=0;tier<3;tier++){const crown=new THREE.Mesh(new THREE.ConeGeometry((1.25-tier*.16)*s,(1.65-tier*.12)*s,9),tier%2?leaf:leaf2);crown.position.set(x,2.65*s+tier*.48*s,z);add(crown,crown.position.x,crown.position.y,crown.position.z)}for(let i=0;i<7;i++){const a=i*Math.PI*2/7,leafMesh=new THREE.Mesh(new THREE.ConeGeometry(.23*s,1.2*s,5),i%2?leaf:leaf2);leafMesh.position.set(x+Math.cos(a)*.72*s,3.05*s,z+Math.sin(a)*.72*s);leafMesh.rotation.z=Math.cos(a)*-.7;leafMesh.rotation.x=Math.sin(a)*.7;add(leafMesh,leafMesh.position.x,leafMesh.position.y,leafMesh.position.z)}}
 function palm(x,z,s=1){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.23*s,3.3*s,8),wood);trunk.position.set(x,2.2*s,z);trunk.rotation.z=-.12;add(trunk,x,2.2*s,z);for(let i=0;i<7;i++){let a=i*Math.PI*2/7;let fr=new THREE.Mesh(new THREE.ConeGeometry(.22*s,2.5*s,5),leaf2);fr.position.set(x+Math.cos(a)*.9*s,3.9*s,z+Math.sin(a)*.9*s);fr.rotation.z=Math.cos(a)*.85;fr.rotation.x=Math.sin(a)*.85;add(fr,fr.position.x,fr.position.y,fr.position.z)}}
 for(let i=0;i<78;i++){let a=i*2.399,r=12+(i%9)*2.1,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)<31)tree(x,z,.68+(i%5)*.12)}
 palm(-24,10,1.1);palm(24,-13,.95);palm(11,25,.9);palm(-25,-18,.9);palm(2,-27,1.05);
 // cabin, porch and roof
 box(3.8,2.5,3.2,wood,-5,2.4,-5);let roof=new THREE.Mesh(new THREE.ConeGeometry(3.2,1.7,4),mat(0x9c5635));roof.rotation.y=Math.PI/4;add(roof,-5,4.45,-5);box(.85,1.5,.13,mat(0x392319),-5,1.95,-3.36);box(4.5,.22,2,mat(0x9b7049),-5,.9,-2.2);
+// trilha costeira, pequenas colinas e formações rochosas para dar escala à ilha
+const pathMat=mat(0xbda778),hillMat=mat(0x386c49),flowerMats=[mat(0xffd166),mat(0xf28ca8),mat(0xf4f1d0)];
+const pathPoints=[[-1,1.2,5],[2,1.18,1],[5,1.15,-3],[4,1.12,-8],[0,1.1,-12],[-4,1.1,-16]];
+for(let i=0;i<pathPoints.length-1;i++){const a=pathPoints[i],b=pathPoints[i+1],dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);const seg=new THREE.Mesh(new THREE.BoxGeometry(2.1,.08,len+1),pathMat);seg.position.set((a[0]+b[0])/2,1.98,(a[2]+b[2])/2);seg.rotation.y=Math.atan2(dx,dz);add(seg,seg.position.x,seg.position.y,seg.position.z)}
+for(let i=0;i<12;i++){const a=i*2.17,r=19+(i%4)*2.2,x=Math.cos(a)*r,z=Math.sin(a)*r;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.2+(i%3)*.45,1),rockmat);rock.scale.set(1.25,.75,1);add(rock,x,1.7,z)}
+for(let i=0;i<95;i++){const a=i*2.399,r=7+(i%13)*1.75,x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x,z)>29)continue;const tuft=new THREE.Group();for(let j=0;j<3;j++){const blade=new THREE.Mesh(new THREE.ConeGeometry(.075,.72,5),j%2?leaf:leaf2);blade.position.set((j-1)*.13,.34,0);blade.rotation.z=(j-1)*-.28;tuft.add(blade)}add(tuft,x,1.98,z)}
+for(let i=0;i<42;i++){const a=i*2.41,r=8+(i%8)*2.45,x=Math.cos(a)*r,z=Math.sin(a)*r;const f=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),flowerMats[i%3]);add(f,x,2.03,z)}
+// pequeno morro central ao fundo, sem bloquear a área jogável
+const centralHill=new THREE.Mesh(new THREE.ConeGeometry(7,8,9),hillMat);add(centralHill,0,5.3,-23);
 // rocks, resource nodes and berry bushes
 const resources=[];function node(type,x,z){let group=new THREE.Group();scene.add(group);group.position.set(x,1.1,z);if(type==='stone'){let m=new THREE.Mesh(new THREE.DodecahedronGeometry(.72,0),rockmat);m.scale.y=.72;group.add(m)}else if(type==='wood'){let m=new THREE.Mesh(new THREE.CylinderGeometry(.22,.27,1.65,9),wood);m.rotation.z=1.15;group.add(m);let m2=m.clone();m2.position.z=.35;group.add(m2)}else{let bush=new THREE.Mesh(new THREE.IcosahedronGeometry(.65,1),leaf2);group.add(bush);for(let i=0;i<5;i++){let berry=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),mat(0xd94766));berry.position.set(Math.sin(i*5)*.45,.25+Math.cos(i*4)*.25,Math.cos(i*5)*.45);group.add(berry)}}resources.push({type,group,used:false})}
 for(let i=0;i<8;i++){let a=i*2.4;node('stone',Math.cos(a)* (7+i%3*2),Math.sin(a)*(7+i%3*2))}
@@ -85,7 +94,7 @@ let joy={x:0,y:0},drag=false;const stick=document.querySelector('#stick'),knob=d
 let started=false;document.querySelector('#play').onclick=async()=>{started=true;document.querySelector('#start').style.display='none';if(innerWidth>innerHeight&&document.documentElement.requestFullscreen){try{await document.documentElement.requestFullscreen()}catch{}}toast('BEM-VINDO À ILHA STARK');};
 const clock=new THREE.Clock();let elapsed=0;function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);elapsed+=dt;for(let c of crystals)if(!c.used){c.mesh.rotation.y+=dt*1.25;c.mesh.position.y=1.65+Math.sin(elapsed*2+c.mesh.position.x)*.18}
 if(started){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,z=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y,len=Math.hypot(x,z);if(len>.08){x/=Math.max(1,len);z/=Math.max(1,len);player.position.x+=x*6*dt;player.position.z+=z*6*dt;player.rotation.y=Math.atan2(x,z);body.position.y=1.12+Math.abs(Math.sin(elapsed*10))*.07}let r=Math.hypot(player.position.x,player.position.z);if(r>32){player.position.x*=32/r;player.position.z*=32/r}legs[0].rotation.x=Math.sin(elapsed*9)*.65*Math.min(1,len);legs[1].rotation.x=-Math.sin(elapsed*9)*.65*Math.min(1,len);arms[0].rotation.x=-Math.sin(elapsed*9)*.4*Math.min(1,len);arms[1].rotation.x=Math.sin(elapsed*9)*.4*Math.min(1,len);stats.food=Math.max(0,stats.food-dt*.12);stats.water=Math.max(0,stats.water-dt*.18);if(stats.food===0||stats.water===0)stats.health=Math.max(0,stats.health-dt*.8);if(Math.floor(elapsed)%10===0)renderInv()}
-camera.position.lerp(new THREE.Vector3(player.position.x+10,8.5,player.position.z+14),.075);camera.lookAt(player.position.x,1.25,player.position.z);renderer.render(scene,camera)}
+camera.position.lerp(new THREE.Vector3(player.position.x+7.5,6.8,player.position.z+10.5),.09);camera.lookAt(player.position.x,1.25,player.position.z);renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body></html>
